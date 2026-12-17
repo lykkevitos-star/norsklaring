@@ -7,176 +7,62 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--green:#16834a;--dark:#10251f;--bg:#f4f1ed;--panel:#fff;--muted:#66736d}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:#1c2924;font-family:Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#1c2924;font-family:Arial,sans-serif}
 header{background:var(--dark);color:white;padding:18px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.brand{font-size:25px;font-weight:800}.brand span{color:#6ed39a}
-header small{display:block;color:#c8d8cf;margin-top:4px}
-main{max-width:1050px;margin:24px auto;padding:0 16px}
-.panel{background:var(--panel);border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 2px 12px #15271a0c}
-h1{font-size:25px;margin:0 0 8px}h2{font-size:20px;margin:0 0 14px}
-p{line-height:1.5}.muted{color:var(--muted);font-size:14px}
+.brand{font-size:25px;font-weight:800}.brand span{color:#6ed39a}header small{display:block;color:#c8d8cf;margin-top:4px}
+main{max-width:1050px;margin:24px auto;padding:0 16px}.panel{background:var(--panel);border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 2px 12px #15271a0c}
+h1{font-size:25px;margin:0 0 8px}h2{font-size:20px;margin:0 0 14px}p{line-height:1.5}.muted{color:var(--muted);font-size:14px}
 button,.button{border:0;border-radius:10px;padding:11px 16px;background:var(--green);color:white;font-weight:700;cursor:pointer}
-button.secondary{background:#e9efeb;color:#24372d}
-button:disabled{opacity:.55;cursor:wait}
+button.secondary{background:#e9efeb;color:#24372d}button:disabled{opacity:.55;cursor:wait}
 input,textarea{width:100%;padding:12px;border:1px solid #cbd5ce;border-radius:10px;font:inherit;margin:6px 0 12px}
-textarea{min-height:75px;resize:vertical}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.row>*{flex:1}
-.hidden{display:none!important}
-.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:15px}
+textarea{min-height:75px;resize:vertical}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+.hidden{display:none!important}.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:15px}
 .card{background:white;border-radius:14px;overflow:hidden;border:1px solid #e1e7e2;cursor:pointer}
 .card img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#e9eeea}
 .card .caption{padding:12px;white-space:pre-wrap;overflow-wrap:anywhere}
 .empty{text-align:center;color:var(--muted);padding:24px;background:white;border-radius:12px}
-#viewer{position:fixed;inset:0;background:#000d;z-index:5;display:none;overflow:auto;padding:24px 12px}
-#viewer.open{display:block}
+#viewer{position:fixed;inset:0;background:#000d;z-index:5;display:none;overflow:auto;padding:24px 12px}#viewer.open{display:block}
 .viewerbox{max-width:900px;margin:0 auto;background:white;border-radius:16px;padding:16px}
 .viewerbox img{display:block;max-width:100%;max-height:65vh;object-fit:contain;margin:auto}
 .viewerhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
 .comment{border-top:1px solid #e4e9e5;padding:10px 0;overflow-wrap:anywhere}
 footer{text-align:center;color:var(--muted);padding:25px;font-size:13px}
-#status{margin-top:8px;font-size:14px;white-space:pre-wrap}
 @media(max-width:600px){header{padding:15px}.brand{font-size:22px}main{margin:14px auto}.panel{padding:15px}}
 </style>
 </head>
 <body>
-<header>
-  <div><div class="brand">Norsk<span>Læring</span> 🇳🇴</div><small>Учебные карточки и материалы по норвежскому языку</small></div>
-  <button id="authBtn" class="secondary">Войти</button>
-</header>
+<header><div><div class="brand">Norsk<span>Læring</span> 🇳🇴</div><small>Учебные карточки и материалы по норвежскому языку</small></div><button id="authBtn" class="secondary">Войти</button></header>
 <main>
-  <section class="panel">
-    <h1>Учись вместе с NorskLæring!</h1>
-    <p class="muted">Открывай учебные изображения, смотри их крупно и оставляй комментарии.</p>
-  </section>
-
-  <section id="authPanel" class="panel hidden">
-    <h2>Вход администратора</h2>
-    <p class="muted">Введи свою электронную почту. Supabase отправит ссылку для входа.</p>
-    <input id="email" type="email" placeholder="Электронная почта">
-    <button id="sendLink">Отправить ссылку для входа</button>
-    <div id="authStatus" class="muted"></div>
-  </section>
-
-  <section id="uploadPanel" class="panel hidden">
-    <h2>Опубликовать учебную карточку</h2>
-    <label for="imageFile">Выбери изображение</label>
-    <input id="imageFile" type="file" accept="image/*">
-    <label for="imageCaption">Подпись или описание (необязательно)</label>
-    <textarea id="imageCaption" maxlength="1000" placeholder="Напиши короткое описание, если нужно"></textarea>
-    <button id="publishBtn">Опубликовать карточку</button>
-    <button id="logoutBtn" class="secondary">Выйти</button>
-    <div id="uploadStatus" class="muted"></div>
-  </section>
-
-  <section class="panel">
-    <div class="row"><h2>🗂️ Галерея учебных карточек</h2><button id="refreshBtn" class="secondary">Обновить</button></div>
-    <div id="gallery" class="gallery"><div class="empty">Загружаю карточки…</div></div>
-  </section>
+<section class="panel"><h1>Учись вместе с NorskLæring!</h1><p class="muted">Открывай учебные изображения, смотри их крупно и оставляй комментарии.</p></section>
+<section id="authPanel" class="panel hidden"><h2>Вход администратора</h2><p class="muted">Введи свою электронную почту. Supabase отправит ссылку для входа.</p><input id="email" type="email" placeholder="Электронная почта"><button id="sendLink">Отправить ссылку для входа</button><div id="authStatus" class="muted"></div></section>
+<section id="uploadPanel" class="panel hidden"><h2>Опубликовать учебную карточку</h2><label for="imageFile">Выбери изображение</label><input id="imageFile" type="file" accept="image/*"><label for="imageCaption">Подпись или описание (необязательно)</label><textarea id="imageCaption" maxlength="1000" placeholder="Напиши короткое описание, если нужно"></textarea><button id="publishBtn">Опубликовать карточку</button> <button id="logoutBtn" class="secondary">Выйти</button><div id="uploadStatus" class="muted"></div></section>
+<section class="panel"><div class="row"><h2>🗂️ Галерея учебных карточек</h2><button id="refreshBtn" class="secondary">Обновить</button></div><div id="gallery" class="gallery"><div class="empty">Загружаю карточки…</div></div></section>
 </main>
-
-<div id="viewer">
-  <div class="viewerbox">
-    <div class="viewerhead"><strong>Учебная карточка</strong><button id="closeViewer" class="secondary">Закрыть ✕</button></div>
-    <img id="largeImage" alt="Учебная карточка">
-    <p id="largeCaption"></p>
-    <h2>Комментарии</h2>
-    <div id="comments"></div>
-    <label for="commentName">Твоё имя (необязательно)</label>
-    <input id="commentName" maxlength="60" placeholder="Гость">
-    <label for="commentText">Комментарий</label>
-    <textarea id="commentText" maxlength="1000" placeholder="Напиши комментарий"></textarea>
-    <button id="sendComment">Отправить комментарий</button>
-    <div id="commentStatus" class="muted"></div>
-  </div>
-</div>
+<div id="viewer"><div class="viewerbox"><div class="viewerhead"><strong>Учебная карточка</strong><button id="closeViewer" class="secondary">Закрыть ✕</button></div><img id="largeImage" alt="Учебная карточка"><p id="largeCaption"></p><h2>Комментарии</h2><div id="comments"></div><label for="commentName">Твоё имя (необязательно)</label><input id="commentName" maxlength="60" placeholder="Гость"><label for="commentText">Комментарий</label><textarea id="commentText" maxlength="1000" placeholder="Напиши комментарий"></textarea><button id="sendComment">Отправить комментарий</button><div id="commentStatus" class="muted"></div></div></div>
 <footer>NorskLæring © 2026 · Учим норвежский вместе</footer>
-
 <script>
-const SUPABASE_URL = "https://ejmdrxlmaikxiefotkzw.supabase.co";
-const SUPABASE_KEY = "sb_publishable_8QQtYHL5kpm8o8laxH7PzQ_cQICOfkb";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-const $ = id => document.getElementById(id);
-let currentCard = null;
-
-function status(id, message){ $(id).textContent = message; }
-function showAuth(user){
-  $("authBtn").textContent = user ? "Аккаунт" : "Войти";
-  $("authPanel").classList.toggle("hidden", !!user);
-  $("uploadPanel").classList.toggle("hidden", !user);
-}
-async function loadUser(){
-  const {data} = await db.auth.getSession();
-  showAuth(data.session?.user || null);
-}
-$("authBtn").addEventListener("click", async()=>{
-  const {data} = await db.auth.getSession();
-  if(data.session?.user){ $("uploadPanel").scrollIntoView({behavior:"smooth"}); }
-  else $("authPanel").classList.toggle("hidden");
-});
-$("sendLink").addEventListener("click", async()=>{
-  const email = $("email").value.trim();
-  if(!email){status("authStatus","Введи электронную почту.");return;}
-  status("authStatus","Отправляю письмо…");
-  const {error} = await db.auth.signInWithOtp({
-    email,
-    options:{emailRedirectTo:window.location.origin}
-  });
-  status("authStatus",error ? error.message : "Письмо отправлено. Открой его на этом устройстве и нажми ссылку для входа.");
-});
-db.auth.onAuthStateChange((_event,session)=>showAuth(session?.user || null));
-
-async function loadCards(){
-  $("gallery").innerHTML='<div class="empty">Загружаю карточки…</div>';
-  const {data,error}=await db.from("cards").select("*").order("created_at",{ascending:false});
-  if(error){$("gallery").innerHTML='<div class="empty">Не удалось загрузить карточки: '+escapeHtml(error.message)+'</div>';return;}
-  if(!data?.length){$("gallery").innerHTML='<div class="empty">Пока нет карточек. Войди в аккаунт и опубликуй первую.</div>';return;}
-  $("gallery").innerHTML="";
-  data.forEach(card=>{
-    const el=document.createElement("article");el.className="card";
-    const img=document.createElement("img");img.src=card.image_url;img.alt="Учебная карточка";img.loading="lazy";
-    const caption=document.createElement("div");caption.className="caption";caption.textContent=card.comment||"Открыть карточку";
-    el.append(img,caption);el.addEventListener("click",()=>openCard(card));$("gallery").append(el);
-  });
-}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-async function openCard(card){
-  currentCard=card;$("largeImage").src=card.image_url;$("largeCaption").textContent=card.comment||"";
-  $("viewer").classList.add("open");$("commentText").value="";status("commentStatus","");
-  await loadComments(card.id);
-}
+const SUPABASE_URL="https://ejmdrxlmaikxiefotkzw.supabase.co";
+const SUPABASE_KEY="sb_publishable_8QQtYHL5kpm8o8laxH7PzQ_cQICOfkb";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);let currentCard=null;
+function status(id,message){$(id).textContent=message}
+function showAuth(user){$("authBtn").textContent=user?"Аккаунт":"Войти";$("authPanel").classList.toggle("hidden",!!user);$("uploadPanel").classList.toggle("hidden",!user)}
+async function loadUser(){const {data}=await db.auth.getSession();showAuth(data.session?.user||null)}
+$("authBtn").addEventListener("click",async()=>{const {data}=await db.auth.getSession();if(data.session?.user){$("uploadPanel").scrollIntoView({behavior:"smooth"})}else $("authPanel").classList.toggle("hidden")});
+$("sendLink").addEventListener("click",async()=>{const email=$("email").value.trim();if(!email){status("authStatus","Введи электронную почту.");return}status("authStatus","Отправляю письмо…");const {error}=await db.auth.signInWithOtp({email,options:{emailRedirectTo:window.location.origin}});status("authStatus",error?error.message:"Письмо отправлено. Открой его на этом устройстве и нажми ссылку для входа.")});
+db.auth.onAuthStateChange((_event,session)=>showAuth(session?.user||null));
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function loadCards(){$("gallery").innerHTML='<div class="empty">Загружаю карточки…</div>';const {data,error}=await db.from("cards").select("*").order("created_at",{ascending:false});if(error){$("gallery").innerHTML='<div class="empty">Не удалось загрузить карточки: '+escapeHtml(error.message)+'</div>';return}if(!data?.length){$("gallery").innerHTML='<div class="empty">Пока нет карточек. Войди в аккаунт и опубликуй первую.</div>';return}$("gallery").innerHTML="";data.forEach(card=>{const el=document.createElement("article");el.className="card";const img=document.createElement("img");img.src=card.image_url;img.alt="Учебная карточка";img.loading="lazy";img.onerror=()=>{img.alt="Изображение недоступно — возможно, сохранённая ссылка устарела."};const caption=document.createElement("div");caption.className="caption";caption.textContent=card.comment||"Открыть карточку";el.append(img,caption);el.addEventListener("click",()=>openCard(card));$("gallery").append(el)})}
+async function openCard(card){currentCard=card;$("largeImage").src=card.image_url;$("largeCaption").textContent=card.comment||"";$("viewer").classList.add("open");$("commentText").value="";status("commentStatus","");await loadComments(card.id)}
 $("closeViewer").addEventListener("click",()=>$("viewer").classList.remove("open"));
-async function loadComments(cardId){
-  $("comments").textContent="Загружаю комментарии…";
-  const {data,error}=await db.from("card_comments").select("*").eq("card_id",cardId).order("created_at",{ascending:true});
-  if(error){$("comments").textContent="Не удалось загрузить комментарии: "+error.message;return;}
-  $("comments").innerHTML="";
-  if(!data?.length){$("comments").textContent="Пока нет комментариев.";return;}
-  data.forEach(item=>{
-    const div=document.createElement("div");div.className="comment";
-    const strong=document.createElement("strong");strong.textContent=item.author_name||"Гость";
-    const p=document.createElement("p");p.textContent=item.comment;
-    div.append(strong,p);$("comments").append(div);
-  });
-}
-$("sendComment").addEventListener("click",async()=>{
-  if(!currentCard)return;
-  const comment=$("commentText").value.trim();
-  if(!comment){status("commentStatus","Напиши комментарий.");return;}
-  const author_name=$("commentName").value.trim()||"Гость";
-  status("commentStatus","Отправляю…");
-  const {error}=await db.from("card_comments").insert({card_id:currentCard.id,author_name,comment});
-  if(error){status("commentStatus","Ошибка: "+error.message);return;}
-  $("commentText").value="";status("commentStatus","Комментарий добавлен.");await loadComments(currentCard.id);
-});
+async function loadComments(cardId){$("comments").textContent="Загружаю комментарии…";const {data,error}=await db.from("card_comments").select("*").eq("card_id",cardId).order("created_at",{ascending:true});if(error){$("comments").textContent="Не удалось загрузить комментарии: "+error.message;return}$("comments").innerHTML="";if(!data?.length){$("comments").textContent="Пока нет комментариев.";return}data.forEach(item=>{const div=document.createElement("div");div.className="comment";const strong=document.createElement("strong");strong.textContent=item.author_name||"Гость";const p=document.createElement("p");p.textContent=item.comment;div.append(strong,p);$("comments").append(div)})}
+$("sendComment").addEventListener("click",async()=>{if(!currentCard)return;const comment=$("commentText").value.trim();if(!comment){status("commentStatus","Напиши комментарий.");return}const author_name=$("commentName").value.trim()||"Гость";status("commentStatus","Отправляю…");const {error}=await db.from("card_comments").insert({card_id:currentCard.id,author_name,comment});if(error){status("commentStatus","Ошибка: "+error.message);return}$("commentText").value="";status("commentStatus","Комментарий добавлен.");await loadComments(currentCard.id)});
 $("publishBtn").addEventListener("click",async()=>{
   const file=$("imageFile").files[0];
-  if(!file){status("uploadStatus","Сначала выбери изображение.");return;}
-  if(!file.type.startsWith("image/")){status("uploadStatus","Выбери файл изображения.");return;}
+  if(!file){status("uploadStatus","Сначала выбери изображение.");return}
+  if(!file.type.startsWith("image/")){status("uploadStatus","Выбери файл изображения.");return}
   const {data:sessionData}=await db.auth.getSession();
-  if(!sessionData.session){status("uploadStatus","Сначала войди в аккаунт.");return;}
+  if(!sessionData.session){status("uploadStatus","Сначала войди в аккаунт.");return}
   $("publishBtn").disabled=true;status("uploadStatus","Загружаю изображение…");
   try{
     const ext=(file.name.split(".").pop()||"jpg").replace(/[^a-zA-Z0-9]/g,"").toLowerCase();
@@ -189,10 +75,10 @@ $("publishBtn").addEventListener("click",async()=>{
     if(insertError)throw insertError;
     $("imageFile").value="";$("imageCaption").value="";
     status("uploadStatus","Карточка опубликована!");await loadCards();
-  }catch(e){status("uploadStatus","Ошибка: "+e.message);}
-  finally{$("publishBtn").disabled=false;}
+  }catch(e){status("uploadStatus","Ошибка: "+e.message)}
+  finally{$("publishBtn").disabled=false}
 });
-$("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();status("uploadStatus","Ты вышел из аккаунта.");});
+$("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();status("uploadStatus","Ты вышел из аккаунта.")});
 $("refreshBtn").addEventListener("click",loadCards);
 loadUser();loadCards();
 </script>
